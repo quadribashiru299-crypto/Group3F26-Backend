@@ -22,6 +22,7 @@ from app.models.session import DriverSession, TripStatus
 from app.models.snapshot import DimensionScore, ScoreSnapshot
 
 T0 = datetime(2026, 12, 1, 9, 0, 0)
+GPS = {"speedKmh": 78.5, "latitude": 43.467216, "longitude": -80.568317}
 
 
 def _memory():
@@ -51,6 +52,7 @@ def make_snapshot(sid, score=100.0, seconds=0):
         rule_version="classroom-v1.0",
         hard_brake_events=1,
         dimensions=[DimensionScore(key="braking", name="Hard Braking", score=97.0, penalty=3.0, event_count=1)],
+        latest_gps=dict(GPS),
         sample_count=seconds,
         elapsed_seconds=float(seconds),
     )
@@ -70,6 +72,7 @@ def test_session_doc_round_trip():
 def test_snapshot_doc_round_trip():
     snap = make_snapshot("s1", 94.0, 30)
     back = snapshot_from_doc(snapshot_to_doc(snap))
+    assert back.latest_gps == GPS
     assert back.to_dict() == snap.to_dict()
 
 
@@ -104,6 +107,7 @@ def test_latest_dimension_keeps_newest(storage):
     latest = storage.get_latest_dimension("s1")
     assert latest.overall_score == 95.0 and latest.sample_count == 2
     assert latest.dimension("braking").event_count == 1
+    assert latest.latest_gps == GPS  # GPS survives the storage round-trip (review on PR #3)
     assert storage.get_latest_dimension("missing") is None
 
 

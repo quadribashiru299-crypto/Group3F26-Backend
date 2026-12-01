@@ -105,6 +105,7 @@ def snapshot_from_doc(doc: dict[str, Any]) -> ScoreSnapshot:
         hard_accel_events=int(doc.get("hardAccelEvents", 0)),
         hard_brake_events=int(doc.get("hardBrakeEvents", 0)),
         dimensions=[DimensionScore.from_dict(d) for d in doc.get("dimensions") or []],
+        latest_gps=doc.get("latestGps"),
         sample_count=int(doc.get("sampleCount", 0)),
         elapsed_seconds=float(doc.get("elapsedSeconds", 0.0)),
     )
